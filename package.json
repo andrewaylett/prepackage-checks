@@ -33,7 +33,7 @@
     "trailingComma": "all"
   },
   "dependencies": {
-    "@npmcli/arborist": "^9.0.0",
+    "@npmcli/arborist": "^10.0.0",
     "glob": "^14.0.0",
     "npm-packlist": "^10.0.0"
   },
