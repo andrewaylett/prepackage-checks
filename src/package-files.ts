@@ -24,10 +24,7 @@ import packlist from 'npm-packlist';
 
 type StringOrStringRecord = string | Record<string, string>;
 type NestedStringRecords =
-    | number
-    | boolean
-    | string
-    | { [s: string]: NestedStringRecords };
+    number | boolean | string | { [s: string]: NestedStringRecords };
 
 type PackageFile = Partial<
     Record<string, NestedStringRecords> & {
