@@ -14,7 +14,7 @@
  * limitations under the License.
  */
 
-import type { JestConfigWithTsJest } from 'ts-jest';
+import { type JestConfigWithTsJest } from 'ts-jest';
 
 const options: JestConfigWithTsJest = {
     preset: 'ts-jest/presets/default-esm',
