@@ -39,7 +39,7 @@
   },
   "devDependencies": {
     "@tsconfig/node24": "24.0.6",
-    "@types/node": "20.19.43",
+    "@types/node": "26.6.12",
     "@types/npm-packlist": "7.0.3",
     "@types/npmcli__arborist": "6.3.3",
     "downgrade-build": "1.0.0",
