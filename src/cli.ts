@@ -19,5 +19,7 @@
 import { run } from './package-files.js';
 
 const report = await run();
-report.messages.forEach((it) => console.log(it));
+for (const message of report.messages) {
+    console.log(message);
+}
 process.exit(report.success ? 0 : 1);

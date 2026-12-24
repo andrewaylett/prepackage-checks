@@ -40,9 +40,9 @@ type PackageFile = Partial<
     }
 >;
 
-const PACKAGE_JSON: PackageFile = JSON.parse(
+const PACKAGE_JSON = JSON.parse(
     readFileSync('./package.json').toString(),
-);
+) as PackageFile;
 
 const PACKAGE_FILE_KEYS = [
     'source',
@@ -53,22 +53,21 @@ const PACKAGE_FILE_KEYS = [
     'bin',
 ];
 
-type Report = {
+interface Report {
     success: boolean;
     messages: string[];
-};
+}
 
 function reduceReports(reports: Report[], message: string): Report {
-    return reports.reduce(
-        (prev, next) => ({
-            messages: prev.messages.concat(next.messages.map((m) => `  ${m}`)),
-            success: prev.success && next.success,
-        }),
-        {
-            messages: [message],
-            success: true,
-        },
-    );
+    return {
+        messages: [
+            message,
+            ...reports.flatMap((report) =>
+                report.messages.map((m) => `  ${m}`),
+            ),
+        ],
+        success: reports.every((report) => report.success),
+    };
 }
 
 function fail(m: string): Report {
@@ -89,16 +88,13 @@ async function checkFile(pack: string[], v: unknown): Promise<Report> {
         return fail('Invalid structure: expected a string filename');
     }
     try {
-        if (!(await stat(v)).isFile()) {
-            return fail(`${v} is not a file`);
-        } else {
-            const absolute = path.resolve(v);
-            if (pack.includes(absolute)) {
-                return inform(`Found file "${v}"`);
-            } else {
-                return fail(`${v} is not packaged`);
-            }
+        const stats = await stat(v);
+        if (stats.isFile()) {
+            return pack.includes(path.resolve(v))
+                ? inform(`Found file "${v}"`)
+                : fail(`${v} is not packaged`);
         }
+        return fail(`${v} is not a file`);
     } catch {
         return fail(`${v} does not exist`);
     }
@@ -119,7 +115,7 @@ async function checkKey(
 
     const reports: Report[] = await Promise.all(
         Object.entries(object).map(async ([pattern, v]) => {
-            const elements = typeof v !== 'object' ? { default: v } : v;
+            const elements = typeof v === 'object' ? v : { default: v };
             const reports: Report[] = [];
 
             if (pattern.includes('*')) {
@@ -128,7 +124,7 @@ async function checkKey(
                     reports.push(fail(`${pattern} has no default value`));
                 }
 
-                if (!pattern.match(/^[^*]*\*[^*]*$/)) {
+                if (!/^[^*]*\*[^*]*$/.test(pattern)) {
                     reports.push(fail(`${pattern} may only have one wildcard`));
                 }
 
@@ -159,33 +155,29 @@ async function checkKey(
 
                             if (
                                 types.length != foundTypes.length ||
-                                !types.reduce(
-                                    (prev, item) =>
-                                        prev && foundTypes.includes(item),
-                                    true,
+                                !types.every((item) =>
+                                    foundTypes.includes(item),
                                 )
                             ) {
                                 reports.push(
                                     fail(
-                                        `expected [${foundTypes}] to match [${types}]`,
+                                        `expected [${foundTypes.join(',')}] to match [${types.join(',')}]`,
                                     ),
                                 );
                             }
 
                             const moreReports = await Promise.all(
-                                found.map(async ([k, v]) => {
-                                    const reports: Report[] = [];
-                                    reports.push(await checkFile(pack, v));
-                                    return reduceReports(
-                                        reports,
+                                found.map(async ([k, v]) =>
+                                    reduceReports(
+                                        [await checkFile(pack, v)],
                                         `Checking ${k} for ${pattern}`,
-                                    );
-                                }),
+                                    ),
+                                ),
                             );
                             reports.push(...moreReports);
                             return reduceReports(
                                 reports,
-                                `${match} for "${pattern}": checking that all of [${types}] exist`,
+                                `${match} for "${pattern}": checking that all of [${types.join(',')}] exist`,
                             );
                         },
                     ),
