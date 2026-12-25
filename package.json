@@ -38,7 +38,7 @@
     "npm-packlist": "^11.0.0"
   },
   "devDependencies": {
-    "@tsconfig/node26": "26.0.0",
+    "@tsconfig/node26": "26.0.2",
     "@types/node": "26.6.12",
     "@types/npm-packlist": "7.0.3",
     "@types/npmcli__arborist": "6.3.3",
