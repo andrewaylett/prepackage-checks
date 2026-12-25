@@ -35,7 +35,7 @@
   "dependencies": {
     "@npmcli/arborist": "^10.0.0",
     "glob": "^15.0.0",
-    "npm-packlist": "^10.0.0"
+    "npm-packlist": "^11.0.0"
   },
   "devDependencies": {
     "@tsconfig/node24": "24.0.6",
