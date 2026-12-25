@@ -38,7 +38,7 @@
     "npm-packlist": "^11.0.0"
   },
   "devDependencies": {
-    "@tsconfig/node24": "24.0.6",
+    "@tsconfig/node26": "26.0.0",
     "@types/node": "26.6.12",
     "@types/npm-packlist": "7.0.3",
     "@types/npmcli__arborist": "6.3.3",
@@ -48,6 +48,6 @@
     "prettier": "3.10.3",
     "test-in-build": "0.2.0",
     "ts-node": "10.9.2",
-    "typescript": "5.9.3"
+    "typescript": "6.0.3"
   }
 }
